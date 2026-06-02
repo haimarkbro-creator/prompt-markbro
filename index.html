@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt MARKBro — AI Image Prompt Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+:root {
+  --bg: #f0f5ff;
+  --surface: #ffffff;
+  --surface2: #f4f8ff;
+  --surface3: #e8f0fe;
+  --border: rgba(26,43,107,0.1);
+  --border2: rgba(26,43,107,0.18);
+  --text: #1a2b6b;
+  --text2: #3d5096;
+  --text3: #7a8fc4;
+  --accent: #2e419a;
+  --accent2: #4a6fd4;
+  --accent3: #059669;
+  --warn: #f59e0b;
+  --danger: #dc2626;
+  --gold: #f59e0b;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6;overflow-x:hidden}
+
+/* Grain overlay */
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 0%,rgba(74,111,212,0.08) 0%,transparent 60%),radial-gradient(ellipse at 80% 100%,rgba(26,43,107,0.05) 0%,transparent 60%);pointer-events:none;z-index:0}
+
+/* Layout */
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start;min-height:calc(100vh - 80px)}
+
+/* Header */
+header{position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);background:rgba(255,255,255,0.92);border-bottom:1px solid var(--border);height:64px}
+.header-inner{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,#1a2b6b,#4a6fd4);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff}
+.logo-text{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:var(--text);letter-spacing:-0.5px}
+.logo-text span{color:var(--accent)}
+.header-btns{display:flex;align-items:center;gap:8px}
+.btn-icon{width:36px;height:36px;border:1px solid var(--border2);background:var(--surface2);border-radius:var(--radius);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);transition:all 0.15s;font-size:16px}
+.btn-icon:hover{background:#e8f0fe;color:#1a2b6b;border-color:#4a6fd4}
+
+/* Main layout */
+main{padding:24px 0 120px}
+
+/* Sidebar (left) */
+.sidebar{display:flex;flex-direction:column;gap:16px;position:sticky;top:88px;max-height:calc(100vh - 110px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--surface3) transparent}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:4px}
+
+/* Panel */
+.panel{background:#ffffff;border:1.5px solid rgba(26,43,107,0.14);border-radius:var(--radius-xl);padding:20px;box-shadow:0 2px 12px rgba(26,43,107,0.07);transition:all 0.2s}
+.panel:hover{border-color:var(--border2)}
+.panel-title{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.panel-title i{font-size:13px}
+
+/* Form elements */
+label.field-label{display:block;font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+textarea,input[type=text]{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);padding:10px 14px;color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:14px;transition:border-color 0.15s,box-shadow 0.15s;resize:vertical;outline:none}
+textarea:focus,input[type=text]:focus{border-color:#4a6fd4;box-shadow:0 0 0 3px rgba(74,111,212,0.12)}
+textarea::placeholder,input[type=text]::placeholder{color:var(--text3)}
+textarea{min-height:80px;line-height:1.6}
+select{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);padding:9px 14px;color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:13px;outline:none;cursor:pointer;transition:border-color 0.15s;appearance:none;background-image:url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 7L11 1' stroke='%236b6880' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+select:focus{border-color:var(--accent)}
+
+/* Toggle */
+.toggle-row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:all 0.15s;user-select:none}
+.toggle-row:hover{border-color:var(--border2);background:var(--surface3)}
+.toggle-row.active{border-color:rgba(192,132,252,0.35);background:rgba(192,132,252,0.06)}
+.toggle-switch{width:38px;height:22px;background:var(--surface3);border-radius:11px;position:relative;flex-shrink:0;transition:background 0.2s;border:1px solid var(--border2)}
+.toggle-switch::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;background:var(--text3);border-radius:50%;transition:all 0.2s}
+.toggle-row.active .toggle-switch{background:var(--accent);border-color:var(--accent)}
+.toggle-row.active .toggle-switch::after{left:19px;background:#fff}
+.toggle-label{font-size:13px;font-weight:500;color:var(--text2);flex:1}
+.toggle-row.active .toggle-label{color:var(--text)}
+.toggle-sub{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* Chip grid */
+.chip-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{padding:6px 12px;background:var(--surface2);border:1px solid var(--border2);border-radius:20px;font-size:12px;font-weight:500;color:var(--text2);cursor:pointer;transition:all 0.15s;white-space:nowrap}
+.chip:hover{border-color:var(--accent);color:var(--accent);background:rgba(192,132,252,0.08)}
+.chip.active{background:rgba(192,132,252,0.15);border-color:var(--accent);color:var(--accent)}
+
+/* Option row */
+.opt-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)}
+.opt-row:last-child{border-bottom:none}
+.opt-label{font-size:13px;color:var(--text2);font-weight:500}
+.opt-value{font-size:13px;color:var(--text);font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;padding:4px 10px;background:var(--surface2);border:1px solid var(--border2);border-radius:20px;transition:all 0.15s;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opt-value:hover{border-color:var(--accent);color:var(--accent)}
+.opt-value i{font-size:12px;flex-shrink:0}
+
+/* Section tabs */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.section-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+.section-num{width:22px;height:22px;background:var(--surface3);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--text3)}
+
+/* Quick template buttons */
+.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.tpl-btn{padding:10px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;text-align:center;transition:all 0.2s;font-size:12px;font-weight:600;color:var(--text2);display:flex;flex-direction:column;align-items:center;gap:6px}
+.tpl-btn i{font-size:20px;transition:transform 0.2s}
+.tpl-btn:hover{background:var(--surface3);border-color:var(--border2);color:var(--text);transform:translateY(-2px)}
+.tpl-btn:hover i{transform:scale(1.15)}
+.tpl-btn .tpl-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+
+/* Right panel - output */
+.output-area{display:flex;flex-direction:column;gap:16px}
+.output-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);overflow:hidden}
+.output-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.output-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--text2);display:flex;align-items:center;gap:8px}
+.output-body{padding:20px;min-height:200px;font-size:13px;line-height:1.8;color:var(--text2);white-space:pre-wrap;font-family:'Space Grotesk',sans-serif}
+.output-placeholder{color:var(--text3);font-style:italic;font-size:13px;padding:40px 20px;text-align:center}
+
+/* Golden badge */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:0.5px}
+.badge-gold{background:rgba(251,191,36,0.12);color:var(--gold);border:1px solid rgba(251,191,36,0.2)}
+.badge-purple{background:rgba(192,132,252,0.12);color:var(--accent);border:1px solid rgba(192,132,252,0.2)}
+.badge-green{background:rgba(52,211,153,0.1);color:var(--accent3);border:1px solid rgba(52,211,153,0.2)}
+.badge-warn{background:rgba(251,146,60,0.1);color:var(--warn);border:1px solid rgba(251,146,60,0.2)}
+
+/* Action bar */
+.action-bar{position:fixed;bottom:0;left:0;right:0;backdrop-filter:blur(20px);background:rgba(255,255,255,0.95);border-top:1px solid var(--border2);padding:14px 24px;box-shadow:0 -4px 20px rgba(26,43,107,0.08);z-index:100}
+.action-inner{max-width:1080px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.btn-primary{flex:1;background:linear-gradient(135deg,#1a2b6b,#4a6fd4);border:none;border-radius:var(--radius-lg);padding:14px 24px;color:#fff;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.2s;letter-spacing:0.3px}
+.btn-primary:hover{opacity:0.9;transform:translateY(-1px);box-shadow:0 8px 24px rgba(26,43,107,0.3)}
+.btn-primary:active{transform:translateY(0)}
+.btn-secondary{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:14px 18px;color:var(--text2);font-size:14px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all 0.15s;font-weight:600;white-space:nowrap}
+.btn-secondary:hover{background:var(--surface3);color:var(--text)}
+.btn-danger{background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2);border-radius:var(--radius);padding:8px 14px;color:var(--danger);font-size:12px;cursor:pointer;transition:all 0.15s;font-weight:600;display:flex;align-items:center;gap:6px}
+.btn-danger:hover{background:rgba(248,113,113,0.15)}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.modal-overlay.show{display:flex}
+.modal{background:#ffffff;border:1.5px solid rgba(26,43,107,0.18);border-radius:var(--radius-xl);width:100%;max-width:560px;max-height:80vh;display:flex;flex-direction:column;overflow:hidden;animation:fadeScale 0.2s ease}
+@keyframes fadeScale{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+.modal-head{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.modal-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700}
+.modal-body{padding:16px;overflow-y:auto;flex:1}
+.modal-option{display:flex;align-items:flex-start;gap:12px;padding:12px;border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;margin-bottom:8px;transition:all 0.15s;background:var(--surface2)}
+.modal-option:hover{border-color:var(--border2);background:var(--surface3)}
+.modal-option.active{border-color:rgba(192,132,252,0.5);background:rgba(192,132,252,0.08)}
+.modal-option-name{font-size:13px;font-weight:600;color:var(--text)}
+.modal-option-desc{font-size:11px;color:var(--text3);margin-top:2px}
+.modal-option-check{width:18px;height:18px;border:1px solid var(--border2);border-radius:50%;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;transition:all 0.15s;background:var(--surface3)}
+.modal-option.active .modal-option-check{background:var(--accent);border-color:var(--accent);color:#fff;font-size:10px}
+
+/* Expandable */
+.expand-section{display:none}
+.expand-section.show{display:block}
+
+/* Golden Mode panel */
+.golden-panel{background:linear-gradient(135deg,rgba(251,191,36,0.06),rgba(192,132,252,0.06));border:1px solid rgba(251,191,36,0.2);border-radius:var(--radius-xl);padding:16px}
+.golden-label{display:flex;align-items:center;gap:10px;cursor:pointer}
+.golden-icon{width:36px;height:36px;background:rgba(251,191,36,0.12);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+
+/* Upload zone */
+.upload-zone{border:1.5px dashed var(--border2);border-radius:var(--radius-lg);padding:24px;text-align:center;cursor:pointer;transition:all 0.2s}
+.upload-zone:hover{border-color:var(--accent);background:rgba(192,132,252,0.04)}
+.upload-zone.has-image{border-style:solid;border-color:rgba(52,211,153,0.4);background:rgba(52,211,153,0.04)}
+
+/* Medsos inputs */
+.medsos-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.medsos-input{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:7px 10px}
+.medsos-input i{font-size:16px;color:var(--text3);flex-shrink:0}
+.medsos-input input{background:none;border:none;outline:none;color:var(--text);font-size:12px;font-family:'Space Grotesk',sans-serif;width:100%}
+.medsos-input input::placeholder{color:var(--text3)}
+
+/* Preset section */
+.preset-row{display:flex;gap:8px;align-items:center}
+.preset-row select{flex:1}
+
+/* Jadwal fields */
+.jadwal-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px}
+
+/* Color swatches */
+.color-swatches{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.color-swatch-item{display:flex;flex-direction:column;align-items:center;gap:4px}
+.color-swatch-item input[type=color]{width:44px;height:36px;border:1px solid var(--border2);border-radius:var(--radius);background:none;cursor:pointer;padding:2px}
+.color-swatch-item input[type=text]{width:80px;padding:4px 8px;font-size:11px;text-align:center;font-family:monospace}
+
+/* Negative prompt */
+.neg-area textarea{border-color:rgba(248,113,113,0.3)!important;background:rgba(248,113,113,0.04)!important}
+.neg-area textarea:focus{border-color:var(--danger)!important;box-shadow:0 0 0 3px rgba(248,113,113,0.1)!important}
+
+/* Sharia panel */
+.sharia-panel{background:rgba(52,211,153,0.04);border-color:rgba(52,211,153,0.2)}
+.sharia-panel.active{border-color:rgba(52,211,153,0.4)}
+
+/* Responsive */
+@media(max-width:820px){
+  .grid{grid-template-columns:1fr}
+  .sidebar{position:static;max-height:none;overflow:visible}
+  .tpl-grid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
+}
+
+/* Counter badge */
+.counter{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;background:var(--accent);border-radius:10px;font-size:11px;font-weight:700;color:#fff;padding:0 5px}
+
+/* Copy success */
+.copy-success{background:rgba(52,211,153,0.15)!important;border-color:rgba(52,211,153,0.4)!important}
+.copy-success .btn-text::before{content:'✓ Tersalin! '}
+
+/* Char count */
+.char-count{font-size:11px;color:var(--text3);text-align:right;margin-top:4px}
+
+/* Animate in */
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.panel{animation:slideUp 0.4s ease both}
+.panel:nth-child(1){animation-delay:0s}
+.panel:nth-child(2){animation-delay:0.05s}
+.panel:nth-child(3){animation-delay:0.1s}
+.panel:nth-child(4){animation-delay:0.15s}
+
+.live-preview{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-top:12px;font-size:12px;color:var(--text2);line-height:1.7;max-height:160px;overflow-y:auto;white-space:pre-wrap;display:none}
+.live-preview.visible{display:block}
+
+.reset-btn{font-size:11px;color:var(--danger);background:none;border:none;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;padding:0;opacity:0.7;transition:opacity 0.15s}
+.reset-btn:hover{opacity:1}
+
+input[type=range]{width:100%;accent-color:var(--accent)}
+
+.spacer{height:20px}
+
+.info-box{background:rgba(129,140,248,0.06);border:1px solid rgba(129,140,248,0.2);border-radius:var(--radius);padding:10px 12px;font-size:12px;color:var(--text2);line-height:1.6}
+.info-box i{color:var(--accent2);margin-right:4px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap header-inner">
+    <a href="#" class="logo">
+      <img src="data:image/jpeg;base64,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" alt="MARKBro" style="width:40px;height:40px;object-fit:contain;border-radius:10px">
+      <div style="line-height:1.1">
+        <div style="font-family:Syne,sans-serif;font-weight:800;font-size:17px;color:#1a2b6b;letter-spacing:-0.3px">Prompt MARKBro</div>
+        <div style="font-size:10px;font-weight:600;color:#7a8fc4;letter-spacing:1.2px;text-transform:uppercase">AI Image Prompt Builder</div>
+      </div>
+    </a>
+    <div class="header-btns">
+      <div id="clock-display" style="font-size:12px;font-weight:700;color:#3d5096;padding:5px 11px;background:#f4f8ff;border:1.5px solid rgba(26,43,107,0.18);border-radius:var(--radius);font-variant-numeric:tabular-nums;font-family:monospace"></div>
+      <button class="btn-icon" onclick="randomizeAll()" title="Acak semua pilihan"><i class="ti ti-dice-5"></i></button>
+      <button class="btn-icon" onclick="resetAll()" title="Reset semua"><i class="ti ti-refresh"></i></button>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+<div class="grid">
+
+<!-- ===== SIDEBAR ===== -->
+<div class="sidebar">
+
+  <!-- Welcome / Quick Templates -->
+  <div class="panel">
+    <div class="panel-title"><i class="ti ti-layout-grid"></i> Template Cepat</div>
+    <div class="tpl-grid" id="tpl-grid">
+      <!-- Injected by JS -->
+    </div>
+  </div>
+
+  <!-- Golden Mode -->
+  <div class="panel golden-panel" id="golden-panel">
+    <label class="golden-label" style="cursor:pointer" onclick="toggleGolden()">
+      <div class="golden-icon">👑</div>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:13px;color:var(--gold);display:flex;align-items:center;gap:8px">
+          Mode Golden Prompt
+          <span id="golden-badge-text" class="badge badge-gold">Aktif</span>
+        </div>
+        <div style="font-size:11px;color:var(--text3);margin-top:3px">AI menyusun konsep detail sebelum render gambar. Optimal untuk ChatGPT / Gemini.</div>
+      </div>
+      <div class="toggle-switch" id="golden-switch" style="width:38px;height:22px;flex-shrink:0;background:var(--gold);border-color:var(--gold)">
+        <div style="position:absolute;top:3px;left:19px;width:14px;height:14px;background:#fff;border-radius:50%"></div>
+      </div>
+    </label>
+  </div>
+
+  <!-- Image Upload -->
+  <div class="panel">
+    <div class="section-header">
+      <div class="section-title"><i class="ti ti-photo" style="color:var(--accent)"></i> Gambar Referensi</div>
+    </div>
+    <div class="upload-zone" id="upload-zone" onclick="document.getElementById('img-input').click()">
+      <input type="file" id="img-input" accept="image/*" style="display:none" onchange="handleImg(event)">
+      <div id="upload-default">
+        <i class="ti ti-cloud-upload" style="font-size:28px;color:var(--text3);display:block;margin-bottom:8px"></i>
+        <div style="font-size:13px;font-weight:600;color:var(--text2)">Unggah Referensi Visual</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px">AI akan meniru gaya gambar ini (JPG/PNG)</div>
+      </div>
+      <div id="upload-preview" style="display:none">
+        <div style="display:flex;align-items:center;gap:12px">
+          <img id="img-preview" style="width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--border2)">
+          <div style="flex:1">
+            <div style="font-size:12px;font-weight:600;color:var(--accent3)">Referensi aktif</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:2px">Paste foto ini ke chat AI secara manual</div>
+          </div>
+          <button class="btn-icon" onclick="removeImg(event)" title="Hapus"><i class="ti ti-x"></i></button>
+        </div>
+        <div style="margin-top:12px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:4px">
+            <span>Bobot (--iw)</span>
+            <span id="iw-val" style="color:var(--accent);font-weight:700">1.0</span>
+          </div>
+          <input type="range" id="iw-range" min="0.5" max="2.0" step="0.1" value="1.0" oninput="document.getElementById('iw-val').textContent=parseFloat(this.value).toFixed(1)">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Social / Watermark -->
+  <div class="panel">
+    <div class="panel-title"><i class="ti ti-at"></i> Watermark & Medsos</div>
+    <div class="toggle-row" id="wm-toggle" onclick="toggleWm()">
+      <div class="toggle-switch" id="wm-switch"></div>
+      <span class="toggle-label">Tampilkan Akun Media Sosial</span>
+    </div>
+    <div class="expand-section" id="medsos-expand">
+      <div class="medsos-grid" style="margin-top:10px">
+        <div class="medsos-input"><i class="ti ti-brand-instagram" style="color:#e1306c"></i><input type="text" id="ig" placeholder="@instagram"></div>
+        <div class="medsos-input"><i class="ti ti-brand-tiktok"></i><input type="text" id="tiktok" placeholder="@tiktok"></div>
+        <div class="medsos-input"><i class="ti ti-at"></i><input type="text" id="threads" placeholder="@threads"></div>
+        <div class="medsos-input"><i class="ti ti-brand-facebook" style="color:#1877f2"></i><input type="text" id="fb" placeholder="Facebook"></div>
+        <div class="medsos-input" style="grid-column:span 2"><i class="ti ti-world" style="color:var(--accent3)"></i><input type="text" id="web" placeholder="www.website.com"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Presets -->
+  <div class="panel">
+    <div class="panel-title"><i class="ti ti-bookmark"></i> Preset</div>
+    <div class="preset-row" style="margin-bottom:8px">
+      <select id="preset-sel"><option value="">-- Pilih Preset --</option></select>
+      <button class="btn-secondary" onclick="loadPreset()" style="padding:8px 12px;font-size:12px"><i class="ti ti-download"></i></button>
+      <button class="btn-danger" onclick="delPreset()" style="padding:8px 10px"><i class="ti ti-trash"></i></button>
+    </div>
+    <div class="preset-row">
+      <input type="text" id="preset-name" placeholder="Nama preset baru..." style="flex:1">
+      <button class="btn-secondary" onclick="savePreset()" style="padding:8px 14px;font-size:12px;white-space:nowrap"><i class="ti ti-plus"></i> Simpan</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+      <button class="btn-secondary" onclick="exportJSON()" style="font-size:11px;padding:8px 10px;justify-content:center"><i class="ti ti-file-export"></i> Export JSON</button>
+      <label class="btn-secondary" style="font-size:11px;padding:8px 10px;justify-content:center;cursor:pointer"><i class="ti ti-file-import"></i> Import JSON<input type="file" accept=".json" style="display:none" onchange="importJSON(event)"></label>
+    </div>
+  </div>
+
+</div><!-- /sidebar -->
+
+<!-- ===== RIGHT CONTENT ===== -->
+<div class="output-area">
+
+  <!-- Description & Typography -->
+  <div class="panel">
+    <div class="section-header">
+      <div class="section-title"><span class="section-num">1</span> Deskripsi & Tipografi</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn-danger" onclick="resetField('topik')">Hapus</button>
+      </div>
+    </div>
+    <label class="field-label">Deskripsi Gambar Utama <span style="color:var(--danger)">*</span></label>
+    <textarea id="topik" rows="3" placeholder="Tuliskan ide visual atau adegan yang ingin dibuat...&#10;Contoh: Sepatu olahraga bercahaya neon di atas batu karang dengan percikan air" oninput="updateState('topik',this.value);updateCharCount(this,'topik-count')"></textarea>
+    <div class="char-count" id="topik-count">0 karakter</div>
+
+    <div class="spacer"></div>
+    <label class="field-label" style="color:var(--accent2)"><i class="ti ti-typography"></i> Teks Tipografi (Opsional)</label>
+    <textarea id="teks" rows="2" placeholder="Teks yang HARUS dirender AI dalam desain...&#10;Contoh: 'SPEEDX 2026', 'Diskon 50%'" style="border-color:rgba(129,140,248,0.3)" oninput="updateState('teks',this.value)"></textarea>
+
+    <!-- Toggle Event -->
+    <div style="margin-top:14px">
+      <div class="toggle-row" id="event-toggle" onclick="toggleEvent()">
+        <div class="toggle-switch" id="event-switch"></div>
+        <div>
+          <span class="toggle-label"><i class="ti ti-calendar-check" style="color:var(--accent2)"></i> Integrasi Data Acara</span>
+        </div>
+      </div>
+      <div class="expand-section" id="event-expand">
+        <div class="jadwal-grid" style="margin-top:10px">
+          <div style="grid-column:span 2"><label class="field-label">Konteks Acara</label><input type="text" id="ev-context" placeholder="Kajian Rutin, Seminar, Workshop..." oninput="updateState('evContext',this.value)"></div>
+          <div><label class="field-label">Pemateri / Host</label><input type="text" id="ev-host" placeholder="Nama pengisi acara" oninput="updateState('evHost',this.value)"></div>
+          <div><label class="field-label">Tanggal & Waktu</label><input type="text" id="ev-date" placeholder="Minggu, 24 Mei | 09:00" oninput="updateState('evDate',this.value)"></div>
+          <div><label class="field-label">Lokasi</label><input type="text" id="ev-loc" placeholder="Nama tempat / link Zoom" oninput="updateState('evLoc',this.value)"></div>
+          <div><label class="field-label">HTM / Biaya</label><input type="text" id="ev-htm" placeholder="Gratis / Rp..." oninput="updateState('evHtm',this.value)"></div>
+          <div style="grid-column:span 2"><label class="field-label">Kontak (CP)</label><input type="text" id="ev-cp" placeholder="0812-xxxx-xxxx" oninput="updateState('evCp',this.value)"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Visual Settings (Modal-based) -->
+  <div class="panel">
+    <div class="section-header">
+      <div class="section-title"><span class="section-num">2</span> Parameter Visual</div>
+      <button class="btn-danger" onclick="randomizeAll()" style="display:flex;align-items:center;gap:5px"><i class="ti ti-dice-3"></i> Acak</button>
+    </div>
+    <div id="opt-rows"></div>
+  </div>
+
+  <!-- Additional Rules -->
+  <div class="panel">
+    <div class="section-header">
+      <div class="section-title"><span class="section-num">3</span> Aturan Tambahan</div>
+    </div>
+
+    <!-- Mockup Mode -->
+    <div style="margin-bottom:12px">
+      <div class="toggle-row" id="mockup-toggle" onclick="toggleMockup()">
+        <div class="toggle-switch" id="mockup-switch"></div>
+        <div>
+          <div class="toggle-label"><i class="ti ti-cube-3d-sphere" style="color:var(--warn)"></i> Mode Mockup <span class="badge badge-warn" style="margin-left:4px">Baru</span></div>
+          <div class="toggle-sub">Tampilkan desain dalam konteks fisik dunia nyata</div>
+        </div>
+      </div>
+      <div class="expand-section" id="mockup-expand" style="margin-top:8px">
+        <select id="mockup-type" onchange="updateState('mockupType',this.value)">
+          <option value="Kertas di Meja">Kertas di Atas Meja (Workdesk)</option>
+          <option value="Pajangan Dinding">Pajangan Dinding (Interior Minimalis)</option>
+          <option value="Logo di Baju">Logo di Baju (Fashion Mockup)</option>
+          <option value="Papan Lukis BG Sawah">Papan Lukis dengan Background Sawah</option>
+          <option value="Baliho Pinggir Jalan">Baliho Raksasa Pinggir Jalan</option>
+          <option value="Layar Laptop">Layar Laptop di Cafe</option>
+          <option value="Sampul Buku">Sampul Buku di Rak Perpustakaan</option>
+          <option value="Poster Bioskop">Poster di Dalam Bioskop</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Sharia Mode -->
+    <div style="margin-bottom:12px">
+      <div class="toggle-row sharia-panel" id="sharia-toggle" onclick="toggleSharia()">
+        <div class="toggle-switch" id="sharia-switch"></div>
+        <div>
+          <div class="toggle-label" style="color:var(--accent3)"><i class="ti ti-shield-check"></i> Strict Sharia Mode</div>
+          <div class="toggle-sub">Faceless, pakaian syar'i, zero simbol terlarang</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Instruksi -->
+    <div style="margin-bottom:12px">
+      <label class="field-label">Instruksi Spesifik (Opsional)</label>
+      <textarea id="instruksi" rows="2" placeholder="Catatan ekstra untuk AI (misal: sudut dari bawah, elemen X lebih besar)..." oninput="updateState('instruksi',this.value)"></textarea>
+    </div>
+
+    <!-- Negative Prompt -->
+    <div class="neg-area">
+      <label class="field-label" style="color:var(--danger)"><i class="ti ti-ban"></i> Negative Prompt — Pantangan</label>
+      <textarea id="neg" rows="2" placeholder="Hal yang TIDAK BOLEH digambar (misal: mobil, teks merah, manusia)..." oninput="updateState('neg',this.value)"></textarea>
+    </div>
+  </div>
+
+  <!-- Preview / Output -->
+  <div class="output-panel">
+    <div class="output-header">
+      <div class="output-title">
+        <i class="ti ti-terminal-2" style="color:var(--accent)"></i>
+        Prompt Preview
+        <span id="char-badge" class="badge badge-purple" style="display:none"></span>
+      </div>
+      <button class="btn-secondary" onclick="generateAndPreview()" style="font-size:12px;padding:6px 14px"><i class="ti ti-eye"></i> Preview</button>
+    </div>
+    <div id="preview-area" class="output-body">
+      <div class="output-placeholder">
+        <i class="ti ti-wand" style="font-size:32px;color:var(--text3);display:block;margin-bottom:12px"></i>
+        Isi formulir di atas lalu klik <strong style="color:var(--text2)">SALIN PROMPT</strong> untuk menghasilkan prompt.
+      </div>
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+</div>
+</div>
+</div>
+</main>
+
+<!-- Action Bar -->
+<div class="action-bar">
+  <div class="action-inner">
+    <button class="btn-primary" onclick="copyPrompt(this)">
+      <i class="ti ti-copy"></i>
+      <span class="btn-text">SALIN PROMPT</span>
+    </button>
+    <button class="btn-secondary" onclick="downloadTxt()" title="Download TXT" style="border-color:rgba(26,43,107,0.25);">
+      <i class="ti ti-download"></i>
+    </button>
+  </div>
+</div>
+
+<!-- Option Modal -->
+<div class="modal-overlay" id="opt-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="modal-title">Pilih Opsi</div>
+      <button class="btn-icon" onclick="closeModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+const OPTS = [
+  {id:'jenisProyek',num:2,label:'Jenis Proyek',def:'Poster Standar',opts:[
+    {v:'Poster Standar',d:'Desain artwork/poster biasa'},{v:'LKPD / Worksheet',d:'Lembar kerja siswa interaktif'},{v:'Infografis',d:'Penyajian data visual'},{v:'Brosur / Flyer',d:'Media promosi cetak/digital'},{v:'UI/UX Design',d:'Antarmuka web atau mobile'},{v:'Kustom',d:'Tulis jenis desain sendiri',custom:true}
+  ]},
+  {id:'targetAudiens',num:3,label:'Target Audiens',def:'Diserahkan AI',opts:[
+    {v:'Diserahkan AI',d:'AI menyesuaikan otomatis'},{v:'General / Dewasa',d:'Profesional, elegan'},{v:'Anak-anak',d:'Ceria, edukatif, warna cerah'},{v:'Remaja / Gen Z',d:'Trendi, dinamis, edgy'}
+  ]},
+  {id:'karakterUtama',num:4,label:'Karakter Utama',def:'Diserahkan AI',badge:'Baru',opts:[
+    {v:'Diserahkan AI',d:'AI menyesuaikan topik'},{v:'Pria Dewasa',d:'Profesional, kasual, atau religius'},{v:'Wanita Dewasa',d:'Profesional, kasual, atau religius'},{v:'Anak-anak',d:'Siswa, balita, atau remaja'},{v:'Keluarga',d:'Ayah, ibu, dan anak'},{v:'Maskot / Hewan',d:'Karakter lucu atau hewan'},{v:'Tanpa Karakter',d:'Fokus pada objek/tipografi'},{v:'Kustom',d:'Tulis detail karakter spesifik',custom:true}
+  ]},
+  {id:'gayaVisual',num:5,label:'Gaya Visual',def:'Diserahkan AI',opts:[
+    {v:'Diserahkan AI',d:'AI memilih style terbaik'},{v:'Sesuai Foto Referensi',d:'Wajib upload gambar'},{v:'3D Pixar / Disney',d:'Render 3D halus, imut'},{v:'Anime Studio Ghibli',d:'Lukisan cat air gaya anime'},{v:'3D Mixed Media',d:'Ikon 3D realistis, panel datar'},{v:'Flat Vector Art',d:'Ilustrasi 2D datar, garis bersih'},{v:'Hyper-Realistic',d:'Fotorealistik penuh, tekstur nyata'},{v:'Watercolor / Cat Air',d:'Estetika sapuan kuas air'},{v:'Hand Drawn Sketch',d:'Sketsa pensil hitam putih'},{v:'2D with 3D Panels',d:'Poster 2D, panel melayang 3D'},{v:'Knitted / Wool',d:'Efek rajutan benang wol'},{v:'Layered Papercut',d:'Efek potongan kertas berlapis'},{v:'Paper Quilling',d:'Seni gulungan kertas detail'},{v:'Origami',d:'Seni lipat kertas 3D presisi'},{v:'Batik Pattern',d:'Motif tradisional & budaya'},{v:'Tropical Indonesia',d:'Nuansa alam tropis segar'},{v:'Neon Glitch',d:'Efek distorsi digital & neon'},{v:'Islamic Geometric',d:'Pola islami, arabesque, simetris'},{v:'Holographic',d:'Warna-warni iridesen mengkilap'},{v:'3D Clay',d:'Tekstur lilin mainan/stop-motion'},{v:'Frutiger Aero',d:'Glossy, kaca, alam & teknologi'},{v:'Retro / Vintage Poster',d:'Gaya klasik, warna pudar 60s-80s'},{v:'Low Poly Art',d:'Geometri poligon 3D'},{v:'Isometric 3D Diorama',d:'Diorama miniatur sudut miring'},{v:'Sticker Art',d:'Gaya stiker dengan pinggiran putih'},{v:'Storybook Illustration',d:'Ilustrasi buku cerita anak'},{v:'Pixel Art (8-bit)',d:'Seni piksel gaya game retro'},{v:'Pop Art',d:'Warna kontras bergaya komik'},{v:'Synthwave / Vaporwave',d:'Estetika retro-futuristik neon 80an'}
+  ]},
+  {id:'mood',num:6,label:'Suasana / Mood',def:'Diserahkan AI',badge:'Baru',opts:[
+    {v:'Diserahkan AI',d:'AI menyesuaikan topik'},{v:'Ceria & Menyenangkan',d:'Penuh warna, cerah, positif'},{v:'Misterius & Gelap',d:'Mencekam, bayangan pekat'},{v:'Mewah & Elegan',d:'Premium, emas, bersih'},{v:'Epik & Sinematik',d:'Skala besar, heroik, dramatis'},{v:'Tenang & Damai',d:'Lembut, zen, rileks'},{v:'Futuristis & Sci-Fi',d:'Canggih, teknologi, neon'},{v:'Romantis',d:'Hangat, penuh kasih sayang'}
+  ]},
+  {id:'pencahayaan',num:7,label:'Pencahayaan',def:'Diserahkan AI',opts:[
+    {v:'Diserahkan AI',d:'Otomatis'},{v:'Cinematic Lighting',d:'Dramatis, kontras tinggi'},{v:'Soft Studio Light',d:'Lembut, tanpa bayangan keras'},{v:'Natural Sunlight',d:'Cahaya matahari pagi/sore'},{v:'Neon / Bioluminescence',d:'Bercahaya di tempat gelap'},{v:'Volumetric / God Rays',d:'Cahaya menembus debu/kabut'}
+  ]},
+  {id:'sudutKamera',num:8,label:'Sudut Kamera',def:'Diserahkan AI',opts:[
+    {v:'Diserahkan AI',d:'Otomatis'},{v:'Eye-level / Frontal',d:'Sejajar mata, lurus'},{v:'Top Down / Knolling',d:'Dari atas rata (flat lay)'},{v:'Isometric Angle',d:'Sudut miring 45 derajat 3D'},{v:'Macro / Close Up',d:'Sangat dekat, detail tekstur'},{v:'Wide Angle / Drone',d:'Menampilkan lingkungan luas'}
+  ]},
+  {id:'temaWarna',num:9,label:'Tema Warna',def:'Diserahkan AI',opts:[
+    {v:'Diserahkan AI',d:'Auto-Color'},{v:'Sesuai Foto Referensi',d:'Palet dari gambar'},{v:'Warm Earthy',d:'Coklat, Beige, Terracotta'},{v:'Cool Corporate',d:'Biru, Abu-abu, Putih'},{v:'Pastel Dream',d:'Warna pastel lembut'},{v:'Vibrant Pop',d:'Ungu, Kuning, Cyan kontras'},{v:'Monochrome',d:'Hitam putih elegan'},{v:'Custom Color',d:'Pilih 3 warna sendiri',customColor:true}
+  ]},
+  {id:'latarBelakang',num:10,label:'Latar Belakang',def:'Diserahkan AI',opts:[
+    {v:'Diserahkan AI',d:'Disesuaikan gaya & topik'},{v:'Clean Studio',d:'Solid dengan lighting lembut'},{v:'Subtle Pattern',d:'Motif halus / geometris'},{v:'Bokeh / Scenic',d:'Pemandangan buram'},{v:'Paper Texture',d:'Tekstur kertas tua'},{v:'Islamic Ornament',d:'Pola ornamen islami detail'},{v:'Ramadhan Style',d:'Suasana Ramadhan, lentera, bulan sabit'},{v:'Eid Style',d:'Suasana Idul Fitri, ketupat, perayaan'},{v:'Anyaman Bambu',d:'Tekstur anyaman tradisional'},{v:'Sawah Terasering',d:'Pemandangan sawah hijau'}
+  ]},
+  {id:'struktur',num:11,label:'Struktur / Layout',def:'Diserahkan AI',opts:[
+    {v:'Diserahkan AI',d:'Bebas'},{v:'Central Hero',d:'Objek utama di tengah'},{v:'Vertical Stack',d:'Info menumpuk atas ke bawah'},{v:'Grid System',d:'Kotak terbagi rata'},{v:'Zig-Zag',d:'Alur kiri-kanan bergantian'},{v:'Bento Box Style',d:'Kotak-kotak modular rapi'},{v:'Diagonal / Dynamic',d:'Miring 45 derajat, kesan cepat'},{v:'Split Screen',d:'Layar terbagi dua warna kontras'},{v:'Mind Map / Radial',d:'Bercabang dari tengah'},{v:'Kustom',d:'Tulis layout sendiri',custom:true}
+  ]},
+  {id:'dekorasi',num:12,label:'Dekorasi (Ornamen)',def:'Diserahkan AI',opts:[
+    {v:'Diserahkan AI',d:'Otomatis'},{v:'Tech / Gadgets',d:'Laptop, grafik, ikon UI'},{v:'Nature / Floral',d:'Daun, bunga, elemen alam'},{v:'Islamic Elements',d:'Lentera, buku, geometri'},{v:'Abstract Shapes',d:'Bola kaca, garis lengkung'},{v:'Kustom',d:'Tulis dekorasi sendiri',custom:true}
+  ]},
+  {id:'rasio',num:13,label:'Aspek Rasio',def:'Portrait (4:5)',opts:[
+    {v:'Portrait (4:5)',d:'Instagram Feed'},{v:'Portrait (3:4)',d:'Lebih panjang'},{v:'Story (9:16)',d:'Reels / TikTok / Story'},{v:'Square (1:1)',d:'Kotak sempurna'},{v:'Landscape (16:9)',d:'YouTube / Monitor'},{v:'Landscape (3:2)',d:'Foto kamera standar'},{v:'Kustom',d:'Tulis rasio sendiri',custom:true}
+  ]}
+];
+
+const RATIO_MAP = {'Portrait (4:5)':'--ar 4:5','Portrait (3:4)':'--ar 3:4','Story (9:16)':'--ar 9:16','Square (1:1)':'--ar 1:1','Landscape (16:9)':'--ar 16:9','Landscape (3:2)':'--ar 3:2'};
+
+const TEMPLATES = [
+  {id:'lkpd',label:'LKPD',icon:'ti-book-2',color:'#f59e0b'},
+  {id:'infografis',label:'Infografis',icon:'ti-chart-pie',color:'#10b981'},
+  {id:'jadwal',label:'Poster Acara',icon:'ti-calendar-event',color:'#6366f1'},
+  {id:'brosur',label:'Brosur',icon:'ti-map',color:'#ec4899'},
+  {id:'iklan',label:'Poster Iklan',icon:'ti-speakerphone',color:'#f97316'},
+  {id:'sertifikat',label:'Sertifikat',icon:'ti-award',color:'#eab308'},
+  {id:'thumbnail',label:'Thumbnail',icon:'ti-brand-youtube',color:'#ef4444'},
+  {id:'uiux',label:'UI/UX App',icon:'ti-layout-dashboard',color:'#8b5cf6'},
+  {id:'karakter',label:'Karakter 3D',icon:'ti-user-circle',color:'#ec4899'},
+  {id:'logo',label:'Logo',icon:'ti-icons',color:'#14b8a6'}
+];
+
+let state = {
+  goldenPrompt: true,
+  topik: '', teks: '',
+  useWm: false,
+  ig:'', tiktok:'', threads:'', fb:'', web:'',
+  instruksi: '', neg: '',
+  customColors: ['#c084fc','#818cf8','#34d399'],
+  hasImage: false, imageData: '', imageWeight: '1.0',
+  shariaMode: false,
+  isEvent: false,
+  evContext:'', evHost:'', evDate:'', evLoc:'', evHtm:'', evCp:'',
+  isMockup: false, mockupType: 'Kertas di Meja',
+  customJenis:'', customKarakter:'', customStruktur:'', customDeko:'', customRasio:''
+};
+OPTS.forEach(o => state[o.id] = o.def);
+
+function updateState(k, v) { state[k] = v; saveState(); }
+function saveState() { try { localStorage.setItem('pf_state', JSON.stringify(state)); } catch(e){} }
+
+function loadStateFromStorage() {
+  try {
+    const s = localStorage.getItem('pf_state');
+    if (s) state = {...state, ...JSON.parse(s)};
+  } catch(e){}
+}
+
+function syncInputs() {
+  const f = (id, val) => { const el = document.getElementById(id); if(el) el.value = val||''; };
+  f('topik', state.topik); f('teks', state.teks);
+  f('instruksi', state.instruksi); f('neg', state.neg);
+  f('ig', state.ig); f('tiktok', state.tiktok); f('threads', state.threads); f('fb', state.fb); f('web', state.web);
+  f('ev-context', state.evContext); f('ev-host', state.evHost); f('ev-date', state.evDate);
+  f('ev-loc', state.evLoc); f('ev-htm', state.evHtm); f('ev-cp', state.evCp);
+  updateCharCount(document.getElementById('topik'), 'topik-count');
+  if (state.hasImage && state.imageData) {
+    document.getElementById('upload-default').style.display = 'none';
+    document.getElementById('upload-preview').style.display = 'block';
+    document.getElementById('img-preview').src = state.imageData;
+    document.getElementById('upload-zone').classList.add('has-image');
+  }
+  if (state.isEvent) { document.getElementById('event-expand').classList.add('show'); document.getElementById('event-switch').style.cssText = activeSwitch; document.getElementById('event-toggle').classList.add('active'); }
+  if (state.useWm) { document.getElementById('medsos-expand').classList.add('show'); document.getElementById('wm-switch').style.cssText = activeSwitch; document.getElementById('wm-toggle').classList.add('active'); }
+  if (state.isMockup) { document.getElementById('mockup-expand').classList.add('show'); document.getElementById('mockup-switch').style.cssText = activeSwitch; document.getElementById('mockup-toggle').classList.add('active'); document.getElementById('mockup-type').value = state.mockupType; }
+  if (state.shariaMode) { document.getElementById('sharia-switch').style.cssText = activeSwitch; document.getElementById('sharia-toggle').classList.add('active','sharia-panel'); }
+  if (!state.goldenPrompt) { document.getElementById('golden-switch').style.cssText = ''; document.getElementById('golden-badge-text').textContent = 'Nonaktif'; document.getElementById('golden-badge-text').className = 'badge'; document.getElementById('golden-badge-text').style.background='rgba(100,100,100,0.12)'; document.getElementById('golden-badge-text').style.color='var(--text3)'; }
+}
+
+const activeSwitch = 'background:var(--accent);border-color:var(--accent);';
+const activeSwitchEl = el => { if(el) { el.style.background='var(--accent)'; el.style.borderColor='var(--accent)'; const dot=el.querySelector(':after'); } };
+
+function toggleGolden() {
+  state.goldenPrompt = !state.goldenPrompt;
+  const sw = document.getElementById('golden-switch');
+  const badge = document.getElementById('golden-badge-text');
+  if (state.goldenPrompt) {
+    sw.style.background='var(--gold)'; sw.style.borderColor='var(--gold)';
+    sw.innerHTML='<div style="position:absolute;top:3px;left:19px;width:14px;height:14px;background:#fff;border-radius:50%"></div>';
+    badge.textContent='Aktif'; badge.className='badge badge-gold';
+  } else {
+    sw.style.background='var(--surface3)'; sw.style.borderColor='var(--border2)';
+    sw.innerHTML='<div style="position:absolute;top:3px;left:3px;width:14px;height:14px;background:var(--text3);border-radius:50%"></div>';
+    badge.textContent='Nonaktif'; badge.className='badge'; badge.style.cssText='background:rgba(100,100,100,0.12);color:var(--text3)';
+  }
+  saveState();
+}
+
+function toggleSection(toggleId, expandId, switchId, stateKey) {
+  state[stateKey] = !state[stateKey];
+  const tog = document.getElementById(toggleId);
+  const exp = document.getElementById(expandId);
+  const sw = document.getElementById(switchId);
+  if (state[stateKey]) {
+    tog.classList.add('active'); exp.classList.add('show');
+    sw.style.background='var(--accent)'; sw.style.borderColor='var(--accent)';
+    sw.innerHTML='<div style="position:absolute;top:3px;left:19px;width:14px;height:14px;background:#fff;border-radius:50%"></div>';
+  } else {
+    tog.classList.remove('active'); exp.classList.remove('show');
+    sw.style.background=''; sw.style.borderColor=''; sw.innerHTML='';
+  }
+  saveState();
+}
+function toggleEvent() { toggleSection('event-toggle','event-expand','event-switch','isEvent'); }
+function toggleWm() { toggleSection('wm-toggle','medsos-expand','wm-switch','useWm'); }
+function toggleMockup() { toggleSection('mockup-toggle','mockup-expand','mockup-switch','isMockup'); }
+
+function toggleSharia() {
+  state.shariaMode = !state.shariaMode;
+  const tog = document.getElementById('sharia-toggle');
+  const sw = document.getElementById('sharia-switch');
+  if (state.shariaMode) {
+    tog.classList.add('active'); sw.style.background='var(--accent3)'; sw.style.borderColor='var(--accent3)';
+    sw.innerHTML='<div style="position:absolute;top:3px;left:19px;width:14px;height:14px;background:#fff;border-radius:50%"></div>';
+  } else {
+    tog.classList.remove('active'); sw.style.background=''; sw.style.borderColor=''; sw.innerHTML='';
+  }
+  saveState();
+}
+
+function updateCharCount(el, countId) {
+  const c = document.getElementById(countId);
+  if (c && el) c.textContent = (el.value||'').length + ' karakter';
+}
+
+function renderOptRows() {
+  const container = document.getElementById('opt-rows');
+  container.innerHTML = OPTS.map(o => {
+    let val = state[o.id];
+    if (val === 'Kustom') {
+      const cv = state['custom'+o.id.charAt(0).toUpperCase()+o.id.slice(1)];
+      val = cv || 'Kustom';
+    }
+    const badge = o.badge ? `<span class="badge badge-purple" style="margin-left:6px;font-size:9px">${o.badge}</span>` : '';
+    return `<div class="opt-row">
+      <div class="opt-label">${o.num}. ${o.label} ${badge}</div>
+      <div class="opt-value" onclick="openModal('${o.id}')">
+        <span style="overflow:hidden;text-overflow:ellipsis">${val}</span>
+        <i class="ti ti-chevron-right" style="flex-shrink:0"></i>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderTemplates() {
+  document.getElementById('tpl-grid').innerHTML = TEMPLATES.map(t =>
+    `<button class="tpl-btn" onclick="applyTemplate('${t.id}')">
+      <div class="tpl-icon" style="background:${t.color}22;color:${t.color}"><i class="ti ${t.icon}" style="font-size:18px"></i></div>
+      ${t.label}
+    </button>`
+  ).join('');
+}
+
+let currentModal = null;
+function openModal(id) {
+  currentModal = id;
+  const cat = OPTS.find(o => o.id === id);
+  document.getElementById('modal-title').textContent = 'Pilih ' + cat.label;
+  let html = '';
+  cat.opts.forEach(opt => {
+    const active = state[id] === opt.v;
+    const key = 'custom'+id.charAt(0).toUpperCase()+id.slice(1);
+    const isActive = active || (opt.v === 'Kustom' && state[id] === 'Kustom');
+    html += `<div class="modal-option ${isActive?'active':''}" onclick="selectOpt('${id}','${opt.v}')">
+      <div class="modal-option-check">${isActive?'<i class="ti ti-check" style="font-size:10px"></i>':''}</div>
+      <div>
+        <div class="modal-option-name">${opt.v}</div>
+        <div class="modal-option-desc">${opt.d}</div>
+      </div>
+    </div>`;
+  });
+  if (state[id] === 'Custom Color' || (state[id] === 'Kustom' && id === 'temaWarna')) {
+    html += `<div style="margin-top:12px;padding:14px;background:var(--surface2);border-radius:var(--radius);border:1px solid var(--border)">
+      <div class="field-label" style="margin-bottom:10px">Pilih 3 Warna Kustom</div>
+      <div class="color-swatches">
+        ${[0,1,2].map(i=>`<div class="color-swatch-item">
+          <input type="color" value="${state.customColors[i]}" oninput="state.customColors[${i}]=this.value;saveState()" style="border-radius:8px;cursor:pointer;border:1px solid var(--border2)">
+          <input type="text" value="${state.customColors[i]}" oninput="state.customColors[${i}]=this.value;saveState()" style="width:80px;font-size:11px;text-align:center;font-family:monospace">
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }
+  if (state[id] === 'Kustom') {
+    const key = 'custom'+id.charAt(0).toUpperCase()+id.slice(1);
+    html += `<div style="margin-top:12px"><input type="text" id="modal-custom-input" placeholder="Tulis pilihan kustom..." value="${state[key]||''}" oninput="state['${key}']=this.value;saveState()" style="width:100%"></div>`;
+  }
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('opt-modal').classList.add('show');
+}
+function selectOpt(id, v) {
+  state[id] = v;
+  saveState();
+  if (v !== 'Kustom' && v !== 'Custom Color') { closeModal(); } else { openModal(id); }
+}
+function closeModal() {
+  document.getElementById('opt-modal').classList.remove('show');
+  renderOptRows();
+}
+
+function handleImg(e) {
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    state.hasImage = true; state.imageData = ev.target.result;
+    state.gayaVisual = 'Sesuai Foto Referensi'; state.temaWarna = 'Sesuai Foto Referensi';
+    document.getElementById('upload-default').style.display = 'none';
+    document.getElementById('upload-preview').style.display = 'block';
+    document.getElementById('img-preview').src = ev.target.result;
+    document.getElementById('upload-zone').classList.add('has-image');
+    renderOptRows(); saveState();
+  };
+  reader.readAsDataURL(file);
+}
+function removeImg(e) {
+  e.stopPropagation();
+  state.hasImage = false; state.imageData = '';
+  document.getElementById('img-input').value = '';
+  document.getElementById('upload-default').style.display = '';
+  document.getElementById('upload-preview').style.display = 'none';
+  document.getElementById('upload-zone').classList.remove('has-image');
+  if(state.gayaVisual==='Sesuai Foto Referensi') state.gayaVisual='Diserahkan AI';
+  if(state.temaWarna==='Sesuai Foto Referensi') state.temaWarna='Diserahkan AI';
+  renderOptRows(); saveState();
+}
+
+function applyTemplate(id) {
+  OPTS.forEach(o => state[o.id] = o.def);
+  state.isEvent=false; state.shariaMode=false; state.isMockup=false;
+  if(id==='lkpd'){state.topik='Anak SD belajar penjumlahan menggunakan buah apel berwarna cerah';state.teks='LKPD MATEMATIKA';state.jenisProyek='LKPD / Worksheet';state.targetAudiens='Anak-anak';state.gayaVisual='Flat Vector Art';state.struktur='Bento Box Style';}
+  if(id==='infografis'){state.topik='Grafik batang dan pie chart mengenai kesehatan global 2026';state.teks='DATA KESEHATAN 2026';state.jenisProyek='Infografis';state.gayaVisual='3D Mixed Media';state.struktur='Mind Map / Radial';}
+  if(id==='jadwal'){state.topik='Poster kajian islami dengan ornamen masjid dan lentera emas';state.teks='KAJIAN RUTIN';state.jenisProyek='Poster Standar';state.isEvent=true;}
+  if(id==='brosur'){state.topik='Brosur tour liburan ke Jepang musim semi dengan bunga sakura';state.teks='Promo Liburan Jepang';state.jenisProyek='Brosur / Flyer';state.targetAudiens='General / Dewasa';state.gayaVisual='Flat Vector Art';state.rasio='Portrait (3:4)';}
+  if(id==='iklan'){state.topik='Sepatu olahraga bercahaya neon di batu karang dengan percikan air';state.teks='SPEEDX 2026\nDiskon 50%';state.jenisProyek='Poster Standar';state.targetAudiens='General / Dewasa';state.pencahayaan='Cinematic Lighting';state.rasio='Portrait (4:5)';}
+  if(id==='sertifikat'){state.topik='Bingkai sertifikat elegan dengan ornamen garis emas';state.teks='Certificate of Achievement';state.jenisProyek='Kustom';state.customJenisProyek='Professional Certificate Design';state.targetAudiens='General / Dewasa';state.gayaVisual='Flat Vector Art';state.rasio='Landscape (16:9)';}
+  if(id==='thumbnail'){state.topik='Youtuber kaget melihat monster lucu di belakangnya';state.teks='WAH ADA MONSTER!';state.jenisProyek='Kustom';state.customJenisProyek='YouTube Thumbnail';state.gayaVisual='3D Pixar / Disney';state.rasio='Landscape (16:9)';}
+  if(id==='uiux'){state.topik='Tampilan aplikasi mobile untuk tracking diet dan kesehatan';state.teks='HealthTrack UI';state.jenisProyek='UI/UX Design';state.targetAudiens='Remaja / Gen Z';state.gayaVisual='Flat Vector Art';state.rasio='Story (9:16)';}
+  if(id==='karakter'){state.topik='Kucing astronot memegang bendera di bulan dengan bintang berkilauan';state.teks='';state.jenisProyek='Poster Standar';state.karakterUtama='Maskot / Hewan';state.gayaVisual='3D Pixar / Disney';state.rasio='Square (1:1)';state.pencahayaan='Soft Studio Light';}
+  if(id==='logo'){state.topik='Simbol burung elang teknologi dengan garis geometris bersih';state.teks='FALCON TECH';state.jenisProyek='Kustom';state.customJenisProyek='Professional Logo Design';state.gayaVisual='Flat Vector Art';state.rasio='Square (1:1)';state.karakterUtama='Tanpa Karakter';}
+  document.getElementById('topik').value = state.topik;
+  document.getElementById('teks').value = state.teks||'';
+  updateCharCount(document.getElementById('topik'),'topik-count');
+  renderOptRows(); saveState();
+  showToast('Template diterapkan ✓', 'success');
+}
+
+function randomizeAll() {
+  OPTS.forEach(cat => {
+    const valid = cat.opts.filter(o => !o.custom && !o.customColor && o.v !== 'Sesuai Foto Referensi');
+    if(valid.length > 0) state[cat.id] = valid[Math.floor(Math.random()*valid.length)].v;
+  });
+  renderOptRows(); saveState(); showToast('Gaya visual diacak 🎲');
+}
+
+function resetField(id) { document.getElementById(id).value=''; state[id]=''; updateCharCount(document.getElementById(id),id+'-count'); saveState(); }
+
+function resetAll() {
+  if(!confirm('Reset semua pengaturan ke awal?')) return;
+  localStorage.removeItem('pf_state'); location.reload();
+}
+
+function buildPrompt() {
+  const topic = state.topik.trim();
+  if(!topic) return null;
+  const gaya = state.gayaVisual;
+  const warna = state.temaWarna === 'Custom Color' ? `Palette (${state.customColors.join(', ')})` : state.temaWarna;
+  const struktur = state.struktur === 'Kustom' ? (state.customStruktur||'Kustom') : state.struktur;
+  const dekorasi = state.dekorasi === 'Kustom' ? (state.customDeko||'Kustom') : state.dekorasi;
+  const karakter = state.karakterUtama === 'Kustom' ? (state.customKarakter||'Kustom') : state.karakterUtama;
+  const proyek = state.jenisProyek === 'Kustom' ? (state.customJenis||'Kustom') : state.jenisProyek;
+  const rasioRaw = state.rasio === 'Kustom' ? (state.customRasio||'--ar 4:5') : (RATIO_MAP[state.rasio]||'--ar 4:5');
+  const audiens = state.targetAudiens; const mood = state.mood;
+  const cahaya = state.pencahayaan; const kamera = state.sudutKamera;
+  const bg = state.latarBelakang; const teks = state.teks.trim();
+  const instruksi = state.instruksi.trim(); const neg = state.neg.trim();
+  const layoutStr = struktur !== 'Diserahkan AI' && struktur ? struktur : 'Mind Map layout with central concept and branching elements';
+  const decoStr = dekorasi !== 'Diserahkan AI' && dekorasi ? dekorasi : 'Highly polished stylized decorative elements relevant to the topic';
+
+  let p = '';
+  if (state.goldenPrompt) {
+    p += `TOPIC/SCENE REQUEST: "${topic}"\n\n`;
+    p += `# ACT AS A SENIOR GRAPHIC DESIGNER & EXPERT PROMPT ENGINEER (30+ YEARS / MASTER LEVEL). CREATE A GOLDEN IMAGE PROMPT WITH THE FOLLOWING RULES:\n\n`;
+    p += `**PRIMARY GOAL:** DO NOT GENERATE THE IMAGE YET. First synthesize all rules into a single highly-detailed optimized "Golden Prompt" in English. This Golden Prompt MUST already contain the completed design plan — vivid scene description, chosen character, specific layout, and exact text placement. Paint a complete, ready-to-render picture.\n\n`;
+    p += `## 1. VISUAL STYLE & ATMOSPHERE\n`;
+    p += `* **Project Type:** ${proyek !== 'Poster Standar' ? proyek : 'High-quality digital poster/artwork'}\n`;
+    p += `* **Target Audience:** ${audiens !== 'Diserahkan AI' ? audiens : 'Young Adults — Trendy, dynamic, modern'}\n`;
+    p += `* **Mood:** ${mood !== 'Diserahkan AI' ? mood : 'Match the topic to create compelling emotional response'}\n`;
+    p += `* **Base Style:** ${gaya !== 'Diserahkan AI' ? gaya : 'Highly aesthetic style expertly chosen based on the topic'}\n`;
+    p += `* **Background:** ${bg !== 'Diserahkan AI' ? bg : 'Aesthetic background supporting info architecture'}\n`;
+    p += `* **Color Palette:** ${warna !== 'Diserahkan AI' ? warna : 'Masterfully curated professional palette matching the topic'}\n`;
+    p += `* **Lighting:** ${cahaya !== 'Diserahkan AI' ? cahaya : 'Professional commercial lighting, 8K, razor-sharp focus'}\n`;
+    if(kamera && kamera !== 'Diserahkan AI') p += `* **Camera Angle:** ${kamera}\n`;
+    p += `* **Format:** Mandatory **${rasioRaw} Aspect Ratio**. Full bleed, edge-to-edge, no borders.\n\n`;
+    if(state.isMockup) {
+      const mockupDescs = {'Kertas di Meja':'Design printed on white paper on a rustic wooden workdesk with natural lighting','Pajangan Dinding':'Design in a sleek frame on a minimalist wall with elegant furniture','Logo di Baju':'Design printed on a quality t-shirt worn by a stylish model','Papan Lukis BG Sawah':'Design on a wooden painting easel in a beautiful Indonesian rice field at sunrise','Baliho Pinggir Jalan':'Massive digital billboard at a busy urban intersection at night','Layar Laptop':'Design on a high-resolution laptop screen in a cafe','Sampul Buku':'Design as a book cover on a library shelf','Poster Bioskop':'Design in a backlit poster box inside a modern cinema'};
+      p += `## MOCKUP MODE (CRITICAL)\nPresent the design as: **${mockupDescs[state.mockupType]||state.mockupType}**\n\n`;
+    }
+    p += `## 2. SUBJECT & CHARACTER\n`;
+    if(karakter==='Tanpa Karakter') p += `* **NO CHARACTERS.** Focus entirely on object, typography, and graphic elements for "${topic}".\n\n`;
+    else if(karakter !== 'Diserahkan AI') p += `* **Main Character:** ${karakter}. Integrate seamlessly into "${topic}" theme. No floating objects.\n\n`;
+    else p += `* **Subject:** Choose best character/object fitting the context of "${topic}". No floating objects.\n\n`;
+    p += `## 3. STRUCTURE & LAYOUT\n`;
+    p += `* **Layout:** ${layoutStr}. Ensure ample negative space.\n`;
+    p += `* **Decorations:** ${decoStr}.\n\n`;
+    p += `## 4. TYPOGRAPHY\n`;
+    if(teks) p += `* **MANDATORY TEXT TO RENDER:** "${teks}" — legible, beautifully styled, no typos.\n`;
+    p += `* **Font:** Masterful typographic hierarchy. Distinct harakat if Arabic is used.\n`;
+    p += `* **NO DUPLICATION:** Never render the same text twice.\n\n`;
+    if(state.shariaMode) {
+      p += `## 4.5 STRICT SHARIA COMPLIANCE (ZERO TOLERANCE)\n`;
+      p += `* **FACELESS & EYELESS (ABSOLUTE):** Faces = BLANK FEATURELESS OVALS. NO dots/beads for eyes.\n`;
+      p += `* **FEMALE:** Must wear Hijab + LONG SKIRT/DRESS (ROK). No pants.\n`;
+      p += `* **PROHIBITED:** No pigs, dogs, music, religious symbols.\n\n`;
+    }
+    if(state.isEvent) {
+      const evDetails = [state.evContext&&`Event: ${state.evContext}`,state.evHost&&`Speaker: ${state.evHost}`,state.evDate&&`Date: ${state.evDate}`,state.evLoc&&`Location: ${state.evLoc}`,state.evHtm&&`HTM: ${state.evHtm}`,state.evCp&&`Contact: ${state.evCp}`].filter(Boolean);
+      if(evDetails.length > 0) {
+        p += `## EVENT DETAILS (MANDATORY TEXT IN DESIGN)\n`;
+        evDetails.forEach(d => p += `* ${d}\n`);
+        p += `\n`;
+      }
+    }
+    p += `## 5. FOOTER & CREDITS\n`;
+    if(state.useWm) {
+      const m = [state.ig&&`Instagram: "${state.ig}"`,state.tiktok&&`TikTok: "${state.tiktok}"`,state.threads&&`Threads: "${state.threads}"`,state.fb&&`Facebook: "${state.fb}"`,state.web&&`Website: "${state.web}"`].filter(Boolean);
+      if(m.length) p += `* **Social Media Watermarks:** Place subtly in footer: [ ${m.join(' | ')} ]\n`;
+    }
+    if(instruksi) p += `* **Extra Instruction:** ${instruksi}\n`;
+    p += `\n## 6. TEXT LANGUAGE\n`;
+    p += `* All text in **Bahasa Indonesia** unless specified otherwise. NEVER repeat the same text twice.\n\n`;
+    const negExtra = neg ? `, ${neg}` : '';
+    p += `**Negative Prompt:** --no typo, spelling mistakes, gibberish, cluttered info, unreadable text, messy layout, overlapping elements, ugly, blurry, bad anatomy, cropped${negExtra}\n\n`;
+    p += `**IMPORTANT:** Output the complete Golden Prompt in a markdown code block. Then ask: "Balas 'Buat gambarnya' jika ingin saya merender gambar ini sekarang."`;
+  } else {
+    p += `TOPIC/SCENE: "${topic}"\n\n`;
+    p += `# ACT AS A SENIOR GRAPHIC DESIGNER & GENERATE THE IMAGE WITH THESE RULES:\n\n`;
+    p += `## 1. VISUAL STYLE\n`;
+    p += `* **Project:** ${proyek !== 'Poster Standar' ? proyek : 'High-quality digital poster'}\n`;
+    p += `* **Audience:** ${audiens !== 'Diserahkan AI' ? audiens : 'Young Adults, trendy and modern'}\n`;
+    p += `* **Mood:** ${mood !== 'Diserahkan AI' ? mood : 'Match topic for emotional impact'}\n`;
+    p += `* **Style:** ${gaya !== 'Diserahkan AI' ? gaya : 'Expertly chosen aesthetic style'}\n`;
+    p += `* **Background:** ${bg !== 'Diserahkan AI' ? bg : 'Aesthetic background supporting the design'}\n`;
+    p += `* **Colors:** ${warna !== 'Diserahkan AI' ? warna : 'Professional curated palette matching the topic'}\n`;
+    p += `* **Lighting:** ${cahaya !== 'Diserahkan AI' ? cahaya : 'Professional commercial lighting, 8K'}\n`;
+    if(kamera !== 'Diserahkan AI') p += `* **Camera:** ${kamera}\n`;
+    p += `* **Format:** **${rasioRaw}**, full bleed edge-to-edge.\n\n`;
+    if(state.isMockup) p += `## MOCKUP: Present as ${state.mockupType}\n\n`;
+    p += `## 2. SUBJECT\n`;
+    if(karakter==='Tanpa Karakter') p += `* NO characters. Focus on object and typography only.\n\n`;
+    else p += `* Subject: ${karakter !== 'Diserahkan AI' ? karakter : 'Best fitting character/object for the topic'}. No floating objects.\n\n`;
+    p += `## 3. LAYOUT\n* ${layoutStr}. Decorations: ${decoStr}.\n\n`;
+    p += `## 4. TYPOGRAPHY\n`;
+    if(teks) p += `* **RENDER THIS TEXT:** "${teks}" — legible, beautifully styled.\n`;
+    p += `* Masterful hierarchy. All text in Bahasa Indonesia.\n\n`;
+    if(state.shariaMode) { p += `## SHARIA MODE: Faceless blank ovals, no eyes/nose/mouth, hijab + long skirt for females, no prohibited symbols.\n\n`; }
+    if(state.isEvent) {
+      const evDetails = [state.evContext&&`Event: ${state.evContext}`,state.evHost&&`Speaker: ${state.evHost}`,state.evDate&&`Date: ${state.evDate}`,state.evLoc&&`Location: ${state.evLoc}`,state.evHtm&&`HTM: ${state.evHtm}`,state.evCp&&`Contact: ${state.evCp}`].filter(Boolean);
+      if(evDetails.length) { p += `## EVENT DETAILS:\n`; evDetails.forEach(d => p += `* ${d}\n`); p += `\n`; }
+    }
+    if(state.useWm) {
+      const m = [state.ig&&`IG: "${state.ig}"`,state.tiktok&&`TikTok: "${state.tiktok}"`,state.web&&`Web: "${state.web}"`].filter(Boolean);
+      if(m.length) p += `## SOCIAL WATERMARKS: ${m.join(', ')}\n\n`;
+    }
+    if(instruksi) p += `## EXTRA: ${instruksi}\n\n`;
+    const negExtra = neg ? `, ${neg}` : '';
+    p += `**Negative:** --no typo, cluttered info, unreadable text, messy layout, ugly, blurry, bad anatomy${negExtra}\n\n`;
+    p += `**IMPORTANT:** Think deeply and generate the image only. No "Understood" responses.`;
+  }
+  return p;
+}
+
+function generateAndPreview() {
+  const topic = state.topik.trim();
+  if(!topic) { showToast('Deskripsi gambar belum diisi!', 'error'); return; }
+  const p = buildPrompt();
+  const area = document.getElementById('preview-area');
+  area.textContent = p;
+  area.style.color = 'var(--text2)';
+  const badge = document.getElementById('char-badge');
+  badge.style.display = 'inline-flex';
+  badge.textContent = Math.round(p.length/1000) + 'K chars';
+}
+
+function copyPrompt(btn) {
+  const topic = state.topik.trim();
+  if(!topic) { showToast('Isi deskripsi gambar terlebih dahulu!', 'error'); return; }
+  const p = buildPrompt();
+  navigator.clipboard.writeText(p).then(() => {
+    generateAndPreview();
+    const orig = btn.innerHTML;
+    btn.innerHTML = '<i class="ti ti-check"></i><span class="btn-text">TERSALIN! PASTE KE AI ✓</span>';
+    btn.style.background = 'linear-gradient(135deg,#10b981,#059669)';
+    setTimeout(() => { btn.innerHTML = orig; btn.style.background = ''; }, 2500);
+    showToast('Prompt disalin! Paste ke ChatGPT / Gemini ✨', 'success');
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = p; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    showToast('Prompt disalin!', 'success');
+  });
+}
+
+function downloadTxt() {
+  const topic = state.topik.trim();
+  if(!topic) { showToast('Isi deskripsi terlebih dahulu!', 'error'); return; }
+  const p = buildPrompt();
+  const blob = new Blob([p], {type:'text/plain'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download = `PromptForge_${Date.now()}.txt`; a.click();
+  showToast('File TXT diunduh', 'success');
+}
+
+function showToast(msg, type='info') {
+  const existing = document.querySelector('.pf-toast');
+  if(existing) existing.remove();
+  const t = document.createElement('div');
+  const colors = {success:'#10b981',error:'#ef4444',info:'#818cf8'};
+  t.className = 'pf-toast';
+  t.style.cssText = `position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:${colors[type]||colors.info};color:#fff;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:1000;transition:all 0.3s;opacity:0;font-family:'Space Grotesk',sans-serif;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,0.3)`;
+  t.textContent = msg; document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity='1'; t.style.transform='translateX(-50%) translateY(0)'; }, 10);
+  setTimeout(() => { t.style.opacity='0'; setTimeout(()=>t.remove(),300); }, 2500);
+}
+
+function getPresets() { try { return JSON.parse(localStorage.getItem('pf_presets'))||{}; } catch(e){ return {}; } }
+function refreshPresetSel() { const s=document.getElementById('preset-sel'); const p=getPresets(); s.innerHTML='<option value="">-- Pilih Preset --</option>'+Object.keys(p).map(k=>`<option value="${k}">${k}</option>`).join(''); }
+function savePreset() { const n=document.getElementById('preset-name').value.trim(); if(!n){showToast('Beri nama preset!','error');return;} const p=getPresets(); p[n]=state; localStorage.setItem('pf_presets',JSON.stringify(p)); document.getElementById('preset-name').value=''; refreshPresetSel(); showToast('Preset disimpan ✓','success'); }
+function loadPreset() { const n=document.getElementById('preset-sel').value; if(!n)return; const p=getPresets(); if(p[n]){state={...state,...p[n]};saveState();location.reload();} }
+function delPreset() { const n=document.getElementById('preset-sel').value; if(!n)return; if(!confirm(`Hapus preset "${n}"?`))return; const p=getPresets(); delete p[n]; localStorage.setItem('pf_presets',JSON.stringify(p)); refreshPresetSel(); showToast('Preset dihapus','error'); }
+function exportJSON() { const p=getPresets(); if(!Object.keys(p).length){showToast('Tidak ada preset','error');return;} const a=document.createElement('a'); a.href='data:text/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(p,null,2)); a.download=`PromptForge_Presets_${Date.now()}.json`; a.click(); showToast('Export berhasil','success'); }
+function importJSON(e) { const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=ev=>{ try{ const d=JSON.parse(ev.target.result); const p=getPresets(); localStorage.setItem('pf_presets',JSON.stringify({...p,...d})); refreshPresetSel(); showToast('Import berhasil!','success'); }catch(err){showToast('File JSON tidak valid','error');} }; r.readAsText(f); e.target.value=''; }
+
+function startClock() {
+  function tick() {
+    const n = new Date();
+    const h = String(n.getHours()).padStart(2,'0');
+    const m = String(n.getMinutes()).padStart(2,'0');
+    const s = String(n.getSeconds()).padStart(2,'0');
+    const el = document.getElementById('clock-display');
+    if(el) el.textContent = `${h}:${m}:${s}`;
+  }
+  tick(); setInterval(tick, 1000);
+}
+
+window.addEventListener('load', () => {
+  loadStateFromStorage();
+  renderTemplates();
+  renderOptRows();
+  syncInputs();
+  refreshPresetSel();
+  startClock();
+
+  const inputs = {topik:'topik',teks:'teks',instruksi:'instruksi',neg:'neg','ig':'ig','tiktok':'tiktok','threads':'threads','fb':'fb','web':'web','ev-context':'evContext','ev-host':'evHost','ev-date':'evDate','ev-loc':'evLoc','ev-htm':'evHtm','ev-cp':'evCp'};
+  Object.entries(inputs).forEach(([id,key]) => {
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('input', e => { state[key]=e.target.value; saveState(); });
+  });
+  document.getElementById('iw-range')?.addEventListener('input', e => { state.imageWeight=e.target.value; saveState(); });
+  document.getElementById('mockup-type')?.addEventListener('change', e => { state.mockupType=e.target.value; saveState(); });
+
+  document.getElementById('opt-modal').addEventListener('click', e => { if(e.target === document.getElementById('opt-modal')) closeModal(); });
+
+  const greet = () => {
+    const h = new Date().getHours();
+    return h<11?'Selamat Pagi':'h<15?Selamat Siang':h<18?'Selamat Sore':'Selamat Malam';
+  };
+});
+</script>
+</body>
+</html>
